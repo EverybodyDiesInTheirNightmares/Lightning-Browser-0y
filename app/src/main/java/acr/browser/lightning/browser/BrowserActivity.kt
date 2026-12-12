@@ -3,14 +3,12 @@ package acr.browser.lightning.browser
 import acr.browser.lightning.BrowserUiEvent
 import acr.browser.lightning.IncognitoBrowserActivity
 import acr.browser.lightning.ThemableActivity
-import acr.browser.lightning.browser.cleanup.ExitCleanup
 import acr.browser.lightning.browser.gesture.QuickExitTouchHandler
 import acr.browser.lightning.browser.keys.KeyEventAdapter
 import acr.browser.lightning.browser.search.IntentExtractor
 import acr.browser.lightning.browser.tab.TabPager
 import acr.browser.lightning.browser.ui.TabConfiguration
 import acr.browser.lightning.compose.BrowserTheme
-import acr.browser.lightning.concurrency.AppCoroutineScope
 import acr.browser.lightning.di.injector
 import acr.browser.lightning.search.SuggestionsModel
 import android.annotation.SuppressLint
@@ -33,10 +31,8 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Named
-import kotlin.system.exitProcess
 
 /**
  * The base browser activity that governs the browsing experience for both default and incognito
@@ -68,17 +64,11 @@ abstract class BrowserActivity : ThemableActivity(), BrowserContract.View {
     @Inject
     internal lateinit var suggestionsModel: SuggestionsModel
 
-    @Inject
-    internal lateinit var exitCleanup: ExitCleanup
-
-    @Inject
-    internal lateinit var appCoroutineScope: AppCoroutineScope
-
     private val quickExitTouchHandler by lazy {
-        QuickExitTouchHandler(density = resources.displayMetrics.density) { performQuickExit() }
+        QuickExitTouchHandler(density = resources.displayMetrics.density) {
+            presenter.onEvent(BrowserUiEvent.QuickExit)
+        }
     }
-
-    private var isQuickExiting = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
 
@@ -171,23 +161,6 @@ abstract class BrowserActivity : ThemableActivity(), BrowserContract.View {
             resources.displayMetrics.heightPixels
         }
         return minOf(viewHeight, screenHeight - imeHeight)
-    }
-
-    /**
-     * Leaves the browser instantly and then cleans everything up in the background before the
-     * process is terminated.
-     */
-    private fun performQuickExit() {
-        if (isQuickExiting) return
-        isQuickExiting = true
-
-        // Hand the screen back to the previous task right away.
-        finishAndRemoveTask()
-
-        appCoroutineScope.launch {
-            runCatching { exitCleanup.cleanUp() }
-            exitProcess(0)
-        }
     }
 
     override fun onNewIntent(intent: Intent) {

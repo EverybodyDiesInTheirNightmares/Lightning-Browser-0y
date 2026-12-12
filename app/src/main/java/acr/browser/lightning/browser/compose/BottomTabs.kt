@@ -131,6 +131,12 @@ fun BottomTabNavigationBar(
             TabCountButton(browserViewState) {
                 presenter.onEvent(BrowserUiEvent.TabCountClick)
             }
+            IconButton(onClick = { presenter.onEvent(BrowserUiEvent.QuickExit) }) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_action_exit),
+                    contentDescription = stringResource(R.string.action_exit)
+                )
+            }
             BrowserOverflowMenu(presenter, browserViewState)
         }
     }

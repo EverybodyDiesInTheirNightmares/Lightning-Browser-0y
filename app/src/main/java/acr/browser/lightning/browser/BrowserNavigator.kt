@@ -18,6 +18,7 @@ import android.graphics.Bitmap
 import androidx.fragment.app.FragmentActivity
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlin.system.exitProcess
 
 /**
  * The navigator implementation.
@@ -34,6 +35,8 @@ class BrowserNavigator @Inject constructor(
     private val intentUtils: IntentUtils,
     private val shortcutGenerator: ShortcutGenerator,
 ) : BrowserContract.Navigator {
+
+    private var isExiting = false
 
     override fun openSettings() {
         activity.startActivity(Intent(activity, SettingsActivity::class.java))
@@ -55,6 +58,18 @@ class BrowserNavigator @Inject constructor(
                 .finishAndRemoveTask()
         } else {
             activity.finish()
+        }
+    }
+
+    override fun exitImmediately() {
+        if (isExiting) return
+        isExiting = true
+
+        // Hand the screen back to the previous task right away, then clean up in the background.
+        activity.finishAndRemoveTask()
+        appCoroutineScope.launch {
+            runCatching { exitCleanup.cleanUp() }
+            exitProcess(0)
         }
     }
 

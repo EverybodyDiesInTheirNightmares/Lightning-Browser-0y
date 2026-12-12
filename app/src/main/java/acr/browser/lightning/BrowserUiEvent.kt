@@ -166,6 +166,11 @@ sealed interface BrowserUiEvent {
     /**
      * Call when the user clicks a hidden entry and wants to open the provided [url].
      */
+    /**
+     * Call when the user wants to leave the browser immediately.
+     */
+    data object QuickExit : BrowserUiEvent
+
     data class HiddenEntryClick(val url: String) : BrowserUiEvent
 
     /**

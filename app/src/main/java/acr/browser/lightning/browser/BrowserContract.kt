@@ -147,6 +147,11 @@ interface BrowserContract {
          * launch the incognito browser and load the provided [url].
          */
         fun launchIncognito(url: String?)
+
+        /**
+         * Leave the browser immediately and clean up afterwards without waiting for it.
+         */
+        fun exitImmediately()
     }
 
     /**

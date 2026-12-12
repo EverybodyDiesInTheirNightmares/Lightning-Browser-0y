@@ -305,6 +305,8 @@ class BrowserPresenter @Inject constructor(
                 BrowserUiEvent.SslIconClick -> onSslIconClick()
                 BrowserUiEvent.DialogDismissed -> onDialogDismissed()
 
+                BrowserUiEvent.QuickExit -> navigator.exitImmediately()
+
                 is BrowserUiEvent.HiddenEntryClick -> {
                     onDialogDismissed()
                     if (browserUiEvent.url.isNotEmpty()) {
