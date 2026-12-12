@@ -326,12 +326,12 @@ class BrowserPresenter @Inject constructor(
                         code = browserUiEvent.code,
                         url = browserUiEvent.url,
                     )
+                    val exitTargetEnabled = userPreferencesDataStore.exitToTargetAppEnabled.get()
                     state.updateSelf {
                         copy(
                             dialog = BrowserViewState.Dialogs.HiddenEntries(
                                 entries = entries,
-                                exitTargetEnabled = userPreferencesDataStore
-                                    .exitToTargetAppEnabled.get(),
+                                exitTargetEnabled = exitTargetEnabled,
                             )
                         )
                     }
@@ -339,10 +339,11 @@ class BrowserPresenter @Inject constructor(
 
                 is BrowserUiEvent.ExitTargetToggled -> {
                     userPreferencesDataStore.exitToTargetAppEnabled.set(browserUiEvent.enabled)
+                    val entries = stealthPreferences.hiddenEntries()
                     state.updateSelf {
                         copy(
                             dialog = BrowserViewState.Dialogs.HiddenEntries(
-                                entries = stealthPreferences.hiddenEntries(),
+                                entries = entries,
                                 exitTargetEnabled = browserUiEvent.enabled,
                             )
                         )
