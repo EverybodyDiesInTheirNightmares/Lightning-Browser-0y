@@ -44,7 +44,11 @@ jobs:
             tail -n 80 build.log
             echo '```'
           } > /tmp/body.md
-          gh issue create --title "Build failure #${GITHUB_RUN_NUMBER}" --body-file /tmp/body.md
+          gh issue create --title "Build failure #${GITHUB_RUN_NUMBER}" --body-file /tmp/body.md || true
+          gh release create "log-${GITHUB_RUN_NUMBER}" /tmp/body.md \
+            --title "Build log ${GITHUB_RUN_NUMBER}" \
+            --notes "Build failure log for ${GITHUB_SHA:0:7}" \
+            --prerelease || true
 
       - name: Collect APKs
         run: |
