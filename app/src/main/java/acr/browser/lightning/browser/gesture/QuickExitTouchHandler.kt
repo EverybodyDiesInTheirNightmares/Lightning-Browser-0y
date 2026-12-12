@@ -31,9 +31,10 @@ class QuickExitTouchHandler(
     /**
      * Consumes [event] if it completes the double tap, false otherwise.
      *
-     * @param viewHeightPx The height of the window, used to measure the bottom hot zone.
+     * @param contentBottomPx The y coordinate of the bottom edge of the visible content. It
+     * excludes the keyboard, so the hot zone sits right above the keyboard while typing.
      */
-    fun handle(event: MotionEvent, viewHeightPx: Int): Boolean {
+    fun handle(event: MotionEvent, contentBottomPx: Int): Boolean {
         if (isTriggered) return true
 
         if (isSwallowingGesture) {
@@ -44,11 +45,13 @@ class QuickExitTouchHandler(
             return true
         }
 
-        if (event.actionMasked != MotionEvent.ACTION_DOWN || viewHeightPx <= 0) {
+        if (event.actionMasked != MotionEvent.ACTION_DOWN || contentBottomPx <= 0) {
             return false
         }
 
-        if (event.y < viewHeightPx - hotZoneHeightPx) {
+        val hotZoneBottom = contentBottomPx.toFloat()
+        val hotZoneTop = hotZoneBottom - hotZoneHeightPx
+        if (event.y < hotZoneTop || event.y > hotZoneBottom) {
             lastDownTime = 0L
             return false
         }

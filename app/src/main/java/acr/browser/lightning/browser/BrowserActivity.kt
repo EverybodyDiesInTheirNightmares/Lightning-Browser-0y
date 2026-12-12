@@ -16,6 +16,7 @@ import acr.browser.lightning.search.SuggestionsModel
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.content.pm.ActivityInfo
+import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -26,6 +27,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -146,10 +148,29 @@ abstract class BrowserActivity : ThemableActivity(), BrowserContract.View {
     }
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
-        if (quickExitTouchHandler.handle(ev, window.decorView.height)) {
+        val contentBottom = if (ev.actionMasked == MotionEvent.ACTION_DOWN) contentBottomPx() else 0
+        if (quickExitTouchHandler.handle(ev, contentBottom)) {
             return true
         }
         return super.dispatchTouchEvent(ev)
+    }
+
+    /**
+     * The y coordinate of the bottom edge of the visible content, excluding the keyboard area.
+     */
+    private fun contentBottomPx(): Int {
+        val viewHeight = window.decorView.height
+        val imeHeight = ViewCompat.getRootWindowInsets(window.decorView)
+            ?.getInsets(WindowInsetsCompat.Type.ime())
+            ?.bottom ?: 0
+        if (imeHeight <= 0) return viewHeight
+        val screenHeight = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            windowManager.currentWindowMetrics.bounds.height()
+        } else {
+            @Suppress("DEPRECATION")
+            resources.displayMetrics.heightPixels
+        }
+        return minOf(viewHeight, screenHeight - imeHeight)
     }
 
     /**
