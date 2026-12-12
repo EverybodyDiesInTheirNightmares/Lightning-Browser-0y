@@ -82,7 +82,7 @@
         var input = document.getElementById("search_input");
         var value = input.value;
         if (value.length > 0) {
-            window.location.href = "${BASE_URL}" + value;
+            window.location.href = "via-search://" + encodeURIComponent(value);
             input.value = "";
         }
         return false;

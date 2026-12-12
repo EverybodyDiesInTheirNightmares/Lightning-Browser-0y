@@ -193,6 +193,14 @@ abstract class BrowserActivity : ThemableActivity(), BrowserContract.View {
     }
 
     /**
+     * Routes a query coming from the built in home page through the normal search pipeline, so
+     * that secret codes behave exactly like they do in the address bar.
+     */
+    fun submitSearchFromPage(query: String) {
+        presenter.onEvent(BrowserUiEvent.SearchConfirmed(query))
+    }
+
+    /**
      * @see BrowserContract.View.showFileChooser
      */
     override fun showFileChooser(intent: Intent) {

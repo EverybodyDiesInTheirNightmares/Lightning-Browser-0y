@@ -22,6 +22,10 @@ const val SCHEME_HOMEPAGE = "${ABOUT}home"
 const val SCHEME_BLANK = "${ABOUT}blank"
 const val SCHEME_BOOKMARKS = "${ABOUT}bookmarks"
 
+// Pseudo scheme used by the built in home page to hand a search query back to the browser,
+// so that secret codes are resolved exactly like a query typed in the address bar.
+const val SCHEME_SEARCH = "via-search://"
+
 const val UTF8 = "UTF-8"
 
 // Default text encoding we will use

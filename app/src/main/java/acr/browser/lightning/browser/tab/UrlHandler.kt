@@ -2,7 +2,9 @@ package acr.browser.lightning.browser.tab
 
 import acr.browser.lightning.BuildConfig
 import acr.browser.lightning.R
+import acr.browser.lightning.browser.BrowserActivity
 import acr.browser.lightning.constant.FILE
+import acr.browser.lightning.constant.SCHEME_SEARCH
 import acr.browser.lightning.di.IncognitoMode
 import acr.browser.lightning.extensions.snackbar
 import acr.browser.lightning.log.Logger
@@ -12,6 +14,7 @@ import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.MailTo
+import android.net.Uri
 import android.webkit.MimeTypeMap
 import android.webkit.URLUtil
 import android.webkit.WebView
@@ -41,6 +44,14 @@ class UrlHandler @Inject constructor(
         url: String,
         headers: Map<String, String>
     ): Boolean {
+        if (url.startsWith(SCHEME_SEARCH)) {
+            // The built in home page hands its query back to the browser through this scheme so
+            // that it goes through the same search pipeline as the address bar.
+            val query = Uri.decode(url.substring(SCHEME_SEARCH.length))
+            (activity as? BrowserActivity)?.submitSearchFromPage(query)
+            return true
+        }
+
         if (!openAvailableAppsEnabled || incognitoMode) {
             // If we are in incognito, immediately load, we don't want the url to leave the app
             return continueLoadingUrl(view, url, headers)
