@@ -12,7 +12,10 @@ import acr.browser.lightning.migration.Cleanup
 import acr.browser.lightning.utils.FileUtils
 import acr.browser.lightning.utils.LeakCanaryUtils
 import android.app.Application
+import android.content.ContentValues
 import android.os.Build
+import android.os.Environment
+import android.provider.MediaStore
 import android.webkit.WebView
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
@@ -108,11 +111,52 @@ class BrowserApp : Application() {
      * up from a file manager without any storage permission.
      */
     private fun writeCrashReport(throwable: Throwable) {
-        val directory = File(getExternalFilesDir(null) ?: filesDir, "crash")
-        directory.mkdirs()
-        val report = File(directory, "crash-${System.currentTimeMillis()}.txt")
-        report.outputStream().use { stream ->
-            PrintStream(stream).use { throwable.printStackTrace(it) }
+        val name = "via-crash-${System.currentTimeMillis()}.txt"
+        val stackTrace = buildString {
+            append(throwable.toString())
+            append("\n")
+            for (element in throwable.stackTrace) {
+                append("\tat ").append(element).append("\n")
+            }
+            throwable.cause?.let { cause ->
+                append("Caused by: ").append(cause).append("\n")
+                for (element in cause.stackTrace) {
+                    append("\tat ").append(element).append("\n")
+                }
+            }
+        }
+
+        runCatching {
+            val directory = File(getExternalFilesDir(null) ?: filesDir, "crash")
+            directory.mkdirs()
+            File(directory, name).writeText(stackTrace)
+        }
+
+        // Public downloads folder so the report can be reached without any file manager trickery.
+        runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                val values = ContentValues().apply {
+                    put(MediaStore.Downloads.DISPLAY_NAME, name)
+                    put(MediaStore.Downloads.MIME_TYPE, "text/plain")
+                    put(
+                        MediaStore.Downloads.RELATIVE_PATH,
+                        Environment.DIRECTORY_DOWNLOADS + "/ViaCrash"
+                    )
+                }
+                val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+                uri?.let {
+                    contentResolver.openOutputStream(it)?.use { stream ->
+                        stream.write(stackTrace.toByteArray())
+                    }
+                }
+            } else {
+                val directory = File(
+                    Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
+                    "ViaCrash"
+                )
+                directory.mkdirs()
+                File(directory, name).writeText(stackTrace)
+            }
         }
     }
 

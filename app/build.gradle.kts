@@ -56,10 +56,11 @@ android {
             setProguardFiles(listOf("proguard-project.txt"))
             enableUnitTestCoverage = false
             enableAndroidTestCoverage = false
+            signingConfig = signingConfigs.getByName("stable")
         }
 
         named("release") {
-            isMinifyEnabled = true
+            isMinifyEnabled = false
             isShrinkResources = false
             setProguardFiles(listOf("proguard-project.txt"))
             enableUnitTestCoverage = false
