@@ -208,6 +208,7 @@
     <string name="stealth_action_edit">Edit</string>
     <string name="stealth_action_save">Save</string>
     <string name="action_exit">Exit</string>
+    <string name="target_app_missing">Target app not found</string>
     <string name="mpl_license">Mozilla Public License v. 2.0</string>
     <string name="freeware">Freeware</string>
     <string name="android_open_source_project">Android Open Source Project</string>

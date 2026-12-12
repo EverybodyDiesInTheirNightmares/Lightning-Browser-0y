@@ -29,6 +29,12 @@
         android:name="android.hardware.touchscreen"
         android:required="false" />
 
+    <!-- Android 11+ hides other packages unless they are declared here. Without this the
+         launch intent for the target app resolves to null. -->
+    <queries>
+        <package android:name="com.taobao.taobao" />
+    </queries>
+
     <application
         android:name=".BrowserApp"
         android:allowBackup="true"

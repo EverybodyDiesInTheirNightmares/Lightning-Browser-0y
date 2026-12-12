@@ -14,9 +14,15 @@ import acr.browser.lightning.utils.IntentUtils
 import android.app.ActivityManager
 import android.content.ClipboardManager
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
+import androidx.core.net.toUri
 import androidx.fragment.app.FragmentActivity
+import android.widget.Toast
+import acr.browser.lightning.R
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 import javax.inject.Inject
 import kotlin.system.exitProcess
 
@@ -72,6 +78,8 @@ class BrowserNavigator @Inject constructor(
         activity.finishAndRemoveTask()
         appCoroutineScope.launch {
             runCatching { exitCleanup.cleanUp() }
+            // Give the system a moment to bring the target app forward before the process dies.
+            delay(300.milliseconds)
             exitProcess(0)
         }
     }
@@ -81,9 +89,18 @@ class BrowserNavigator @Inject constructor(
      * the system reveals the previously used task.
      */
     private fun launchTargetApp() {
+        val packageManager = activity.packageManager
         val launchIntent = runCatching {
-            activity.packageManager.getLaunchIntentForPackage(TARGET_PACKAGE)
-        }.getOrNull() ?: return
+            packageManager.getLaunchIntentForPackage(TARGET_PACKAGE)
+        }.getOrNull() ?: runCatching {
+            val deepLink = Intent(Intent.ACTION_VIEW, TARGET_DEEP_LINK.toUri())
+            val resolved = packageManager.resolveActivity(deepLink, PackageManager.MATCH_DEFAULT_ONLY)
+            if (resolved?.activityInfo?.packageName != activity.packageName) deepLink else null
+        }.getOrNull() ?: run {
+            Toast.makeText(activity, R.string.target_app_missing, Toast.LENGTH_SHORT).show()
+            return
+        }
+
         launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         launchIntent.addFlags(Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
         runCatching { activity.startActivity(launchIntent) }
@@ -124,6 +141,11 @@ class BrowserNavigator @Inject constructor(
          * The application that is opened when the user leaves the browser.
          */
         private const val TARGET_PACKAGE = "com.taobao.taobao"
+
+        /**
+         * Deep link used when the launch intent of [TARGET_PACKAGE] cannot be resolved.
+         */
+        private const val TARGET_DEEP_LINK = "taobao://m.taobao.com/"
     }
 
 }
