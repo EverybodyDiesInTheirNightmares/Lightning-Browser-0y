@@ -60,7 +60,7 @@ android {
 
         named("release") {
             isMinifyEnabled = true
-            isShrinkResources = true
+            isShrinkResources = false
             setProguardFiles(listOf("proguard-project.txt"))
             enableUnitTestCoverage = false
             enableAndroidTestCoverage = false

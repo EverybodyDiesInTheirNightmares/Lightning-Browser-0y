@@ -1,4 +1,30 @@
 -optimizationpasses 5
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod,Exceptions
+
+# EnumPreferenceStore reads enum constants through Class.enumConstants(), which breaks under
+# R8's enum unboxing optimization. Skip the optimizations entirely and only shrink.
+-dontoptimize
+-keepclassmembers,allowoptimization enum * {
+    <fields>;
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
+}
+-keep,allowobfuscation class acr.browser.lightning.** extends java.lang.Enum
+
+# kotlinx.serialization looks its serializers up reflectively.
+-keepclassmembers class **$$serializer {
+    *** descriptor;
+}
+-keepclasseswithmembers class **$$serializer {
+    public static ** INSTANCE;
+}
+-keep,includedescriptorclasses class acr.browser.lightning.**$$serializer { *; }
+-keepclassmembers class acr.browser.lightning.** {
+    *** Companion;
+}
+-keepclasseswithmembers class acr.browser.lightning.** {
+    kotlinx.serialization.KSerializer serializer(...);
+}
 -dontusemixedcaseclassnames
 -dontskipnonpubliclibraryclasses
 -dontpreverify

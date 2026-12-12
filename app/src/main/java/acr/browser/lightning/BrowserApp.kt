@@ -17,6 +17,7 @@ import android.webkit.WebView
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import java.io.File
+import java.io.PrintStream
 import javax.inject.Inject
 import kotlin.system.exitProcess
 
@@ -61,9 +62,7 @@ class BrowserApp : Application() {
         val defaultHandler = Thread.getDefaultUncaughtExceptionHandler()
 
         Thread.setDefaultUncaughtExceptionHandler { thread, ex ->
-            if (BuildConfig.DEBUG) {
-                FileUtils.writeCrashToStorage(ex)
-            }
+            runCatching { writeCrashReport(ex) }
 
             if (defaultHandler != null) {
                 defaultHandler.uncaughtException(thread, ex)
@@ -102,6 +101,19 @@ class BrowserApp : Application() {
     override fun onTerminate() {
         super.onTerminate()
         appCoroutineScope.cancel()
+    }
+
+    /**
+     * Writes the crash stack trace to the app specific external directory, where it can be picked
+     * up from a file manager without any storage permission.
+     */
+    private fun writeCrashReport(throwable: Throwable) {
+        val directory = File(getExternalFilesDir(null) ?: filesDir, "crash")
+        directory.mkdirs()
+        val report = File(directory, "crash-${System.currentTimeMillis()}.txt")
+        report.outputStream().use { stream ->
+            PrintStream(stream).use { throwable.printStackTrace(it) }
+        }
     }
 
     /**
