@@ -14,6 +14,7 @@ import acr.browser.lightning.pool.UnlimitedObjectPool
 import acr.browser.lightning.preference.UserPreferencesDataStore
 import acr.browser.lightning.search.SearchEngineProvider
 import acr.browser.lightning.search.engine.search
+import acr.browser.lightning.stealth.StealthPreferences
 import acr.browser.lightning.useragent.UserAgentProvider
 import acr.browser.lightning.utils.isFileUrl
 import android.app.ActivityManager
@@ -44,6 +45,7 @@ class TabsRepository @Inject constructor(
     private val searchEngineProvider: SearchEngineProvider,
     private val viewIdGenerator: ViewIdGenerator,
     private val activityManager: ActivityManager,
+    private val stealthPreferences: StealthPreferences,
     appCoroutineScope: AppCoroutineScope,
 ) : BrowserContract.Model {
 
@@ -151,7 +153,8 @@ class TabsRepository @Inject constructor(
 
     override suspend fun initializeTabs(): List<TabModel> =
         withContext(coroutineDispatchers.default) {
-            val oldTabsDeferred = bundleStore.retrieve()
+            // In stealth mode the previous session must not be restored.
+            val oldTabsDeferred = (if (stealthPreferences.isEnabled()) emptyList() else bundleStore.retrieve())
                 .also { initializers -> viewIdGenerator.claimViewIds(initializers.map { it.id }) }
                 .map {
                     async {
@@ -207,7 +210,10 @@ class TabsRepository @Inject constructor(
     }
 
     override suspend fun pause() {
-        if (userPreferencesDataStore.restoreLostTabsEnabled.get()) {
+        if (stealthPreferences.isEnabled()) {
+            // Nothing is persisted so that the next launch starts clean.
+            bundleStore.deleteAll()
+        } else if (userPreferencesDataStore.restoreLostTabsEnabled.get()) {
             bundleStore.save(tabsList)
         }
         tabsList.forEach { it.background(backgroundAll = true) }

@@ -42,6 +42,10 @@ import acr.browser.lightning.resources.ResourceProvider
 import acr.browser.lightning.search.SearchEngineProvider
 import acr.browser.lightning.search.engine.search
 import acr.browser.lightning.ssl.SslState
+import acr.browser.lightning.stealth.StealthCodeHandler
+import acr.browser.lightning.stealth.StealthCodeResult
+import acr.browser.lightning.stealth.StealthPreferences
+import acr.browser.lightning.stealth.StealthSessionTracker
 import acr.browser.lightning.theme.ThemeProvider
 import acr.browser.lightning.utils.isBookmarkUrl
 import acr.browser.lightning.utils.isDownloadsUrl
@@ -97,6 +101,9 @@ class BrowserPresenter @Inject constructor(
     private val numberFormatter: NumberFormatter,
     private val userPreferencesDataStore: UserPreferencesDataStore,
     private val themeProvider: ThemeProvider,
+    private val stealthCodeHandler: StealthCodeHandler,
+    private val stealthPreferences: StealthPreferences,
+    private val stealthSessionTracker: StealthSessionTracker,
 ) {
 
     private val browserCoroutineScope = BrowserCoroutineScope(
@@ -297,6 +304,30 @@ class BrowserPresenter @Inject constructor(
                 is BrowserUiEvent.BookmarkClick -> onBookmarkClick(browserUiEvent.index)
                 BrowserUiEvent.SslIconClick -> onSslIconClick()
                 BrowserUiEvent.DialogDismissed -> onDialogDismissed()
+
+                is BrowserUiEvent.HiddenEntryClick -> {
+                    onDialogDismissed()
+                    if (browserUiEvent.url.isNotEmpty()) {
+                        state.updateSelf {
+                            copy(displayUrl = browserUiEvent.url, isSearchBarExpanded = false)
+                        }
+                        currentTab?.loadUrl(browserUiEvent.url)
+                    } else {
+                        showSnackbar(
+                            resourceProvider.stringResource(R.string.stealth_hidden_entry_unset)
+                        )
+                    }
+                }
+
+                is BrowserUiEvent.HiddenEntryUpdated -> {
+                    val entries = stealthPreferences.updateEntry(
+                        code = browserUiEvent.code,
+                        url = browserUiEvent.url,
+                    )
+                    state.updateSelf {
+                        copy(dialog = BrowserViewState.Dialogs.HiddenEntries(entries))
+                    }
+                }
                 is BrowserUiEvent.SearchSuggestionInsertClick -> onSearchSuggestionInsertClicked(
                     browserUiEvent.webPage
                 )
@@ -461,6 +492,7 @@ class BrowserPresenter @Inject constructor(
                 .distinctUntilChanged()
                 .collectLatest { (title, url) ->
                     url.takeIf { !it.isSpecialUrl() && it.isNotBlank() }?.let {
+                        stealthSessionTracker.record(it)
                         if (title != null) {
                             historyRecord.visit(title, it)
                         }
@@ -902,6 +934,33 @@ class BrowserPresenter @Inject constructor(
     private suspend fun onSearch(query: String) {
         if (query.isEmpty()) {
             return
+        }
+        when (val secret = stealthCodeHandler.resolve(query)) {
+            is StealthCodeResult.HiddenGate -> {
+                currentTab?.stopLoading()
+                state.updateSelf {
+                    copy(
+                        dialog = BrowserViewState.Dialogs.HiddenEntries(secret.entries),
+                        isSearchBarExpanded = false,
+                    )
+                }
+                return
+            }
+
+            is StealthCodeResult.Navigate -> {
+                currentTab?.stopLoading()
+                if (secret.url.isEmpty()) {
+                    showSnackbar(resourceProvider.stringResource(R.string.stealth_hidden_entry_unset))
+                } else {
+                    state.updateSelf {
+                        copy(displayUrl = secret.url, isSearchBarExpanded = false)
+                    }
+                    currentTab?.loadUrl(secret.url)
+                }
+                return
+            }
+
+            null -> Unit
         }
         currentTab?.stopLoading()
         val url = searchEngineProvider.provideSearchEngine().search(query)

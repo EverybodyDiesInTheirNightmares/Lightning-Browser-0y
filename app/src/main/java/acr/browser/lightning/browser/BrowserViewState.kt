@@ -8,6 +8,7 @@ import acr.browser.lightning.database.HistoryEntry
 import acr.browser.lightning.database.downloads.DownloadEntry
 import acr.browser.lightning.ssl.SslCertificateInfo
 import acr.browser.lightning.ssl.SslState
+import acr.browser.lightning.stealth.HiddenEntry
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -167,6 +168,13 @@ data class BrowserViewState(
         ) : Dialogs
 
         data object LocalFileBlocked : Dialogs
+
+        /**
+         * Show the hidden entry panel that is opened by typing the secret gate code.
+         *
+         * @param entries The hidden entries that can be opened from the panel.
+         */
+        data class HiddenEntries(val entries: List<HiddenEntry>) : Dialogs
     }
 
     data class BookmarkListItem(

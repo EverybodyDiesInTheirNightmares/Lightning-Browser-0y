@@ -335,6 +335,26 @@ class UserPreferencesDataStore @Inject constructor(
     )
 
     /**
+     * True if the browser should run in stealth mode: no history is recorded and cookies are only
+     * persisted for the hosts of the hidden entries, false otherwise.
+     */
+    val stealthModeEnabled: NonNullPreferenceStore<Boolean> = NonNullPreferenceStore(
+        key = booleanPreferencesKey(STEALTH_MODE),
+        dataStore = dataStore,
+        defaultValue = true
+    )
+
+    /**
+     * The hidden entries that can be opened by typing their code into the search box, encoded as
+     * `code|url` lines.
+     */
+    val hiddenEntries: NonNullPreferenceStore<String> = NonNullPreferenceStore(
+        key = stringPreferencesKey(HIDDEN_ENTRIES),
+        dataStore = dataStore,
+        defaultValue = ""
+    )
+
+    /**
      * The index of the rendering mode that should be used by the browser.
      */
     val renderingMode: EnumPreferenceStore<RenderingMode> = EnumPreferenceStore(
@@ -538,6 +558,8 @@ private const val USER_AGENT = "agentchoose"
 private const val USER_AGENT_STRING = "userAgentString"
 private const val CLEAR_HISTORY_EXIT = "clearHistoryExit"
 private const val CLEAR_COOKIES_EXIT = "clearCookiesExit"
+private const val STEALTH_MODE = "stealthMode"
+private const val HIDDEN_ENTRIES = "hiddenEntries"
 private const val RENDERING_MODE = "renderMode"
 private const val BLOCK_THIRD_PARTY = "thirdParty"
 private const val ENABLE_COLOR_MODE = "colorMode"

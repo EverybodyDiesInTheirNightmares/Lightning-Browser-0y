@@ -202,6 +202,11 @@
     <string name="folder_default">Default</string>
     <string name="folder_custom">Custom</string>
     <string name="untitled">Untitled</string>
+    <string name="stealth_hidden_entries_title">Hidden entries</string>
+    <string name="stealth_hidden_entry_unset">No address configured</string>
+    <string name="stealth_hidden_entry_hint">Address</string>
+    <string name="stealth_action_edit">Edit</string>
+    <string name="stealth_action_save">Save</string>
     <string name="mpl_license">Mozilla Public License v. 2.0</string>
     <string name="freeware">Freeware</string>
     <string name="android_open_source_project">Android Open Source Project</string>

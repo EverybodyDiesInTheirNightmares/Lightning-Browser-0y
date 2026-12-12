@@ -8,6 +8,7 @@ import acr.browser.lightning.browser.compose.sheets.BookmarkAddOrEditSheet
 import acr.browser.lightning.browser.compose.sheets.BookmarkFolderRenameSheet
 import acr.browser.lightning.browser.compose.sheets.CloseBrowserSheet
 import acr.browser.lightning.browser.compose.sheets.DownloadOptionsSheet
+import acr.browser.lightning.browser.compose.sheets.HiddenEntriesSheet
 import acr.browser.lightning.browser.compose.sheets.LocalFileBlockedSheet
 import acr.browser.lightning.browser.compose.sheets.LongPressBookmarkLinkSheet
 import acr.browser.lightning.browser.compose.sheets.LongPressFolderLinkSheet
@@ -130,6 +131,15 @@ fun BrowserDialogs(
         BrowserViewState.Dialogs.LocalFileBlocked -> LocalFileBlockedSheet {
             browserPresenter.onEvent(BrowserUiEvent.ConfirmOpenLocalFile(it))
         }
+
+        is BrowserViewState.Dialogs.HiddenEntries -> HiddenEntriesSheet(
+            entries = dialog.entries,
+            onEntryClick = { browserPresenter.onEvent(BrowserUiEvent.HiddenEntryClick(it)) },
+            onEntryUpdated = { code, url ->
+                browserPresenter.onEvent(BrowserUiEvent.HiddenEntryUpdated(code, url))
+            },
+            onDismiss = { browserPresenter.onEvent(BrowserUiEvent.DialogDismissed) },
+        )
 
         is BrowserViewState.Dialogs.PageTools -> PageToolsSheet(
             areAdsAllowed = dialog.areAdsAllowed,

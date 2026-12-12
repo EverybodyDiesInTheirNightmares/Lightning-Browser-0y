@@ -164,6 +164,16 @@ sealed interface BrowserUiEvent {
     data object DialogDismissed : BrowserUiEvent
 
     /**
+     * Call when the user clicks a hidden entry and wants to open the provided [url].
+     */
+    data class HiddenEntryClick(val url: String) : BrowserUiEvent
+
+    /**
+     * Call when the user changes the destination [url] of the hidden entry with the given [code].
+     */
+    data class HiddenEntryUpdated(val code: String, val url: String) : BrowserUiEvent
+
+    /**
      * Call when the user clicks on the SSL icon in the search box.
      */
     data object SslIconClick : BrowserUiEvent

@@ -2,7 +2,6 @@ package acr.browser.lightning.di
 
 import acr.browser.lightning.AppTheme
 import acr.browser.lightning.browser.BrowserContract
-import acr.browser.lightning.browser.history.DefaultHistoryRecord
 import acr.browser.lightning.browser.history.HistoryRecord
 import acr.browser.lightning.browser.history.NoOpHistoryRecord
 import acr.browser.lightning.browser.notification.DefaultTabCountNotifier
@@ -16,6 +15,7 @@ import acr.browser.lightning.concurrency.AppCoroutineScope
 import acr.browser.lightning.shortcuts.DefaultShortcutGenerator
 import acr.browser.lightning.shortcuts.LegacyShortcutGenerator
 import acr.browser.lightning.shortcuts.ShortcutGenerator
+import acr.browser.lightning.stealth.StealthHistoryRecord
 import acr.browser.lightning.theme.ThemeProvider
 import android.content.Intent
 import android.os.Build
@@ -43,11 +43,11 @@ class BrowserModule {
     @Provides
     fun providesHistoryRecord(
         @IncognitoMode incognitoMode: Boolean,
-        defaultHistoryRecord: DefaultHistoryRecord
+        stealthHistoryRecord: StealthHistoryRecord
     ): HistoryRecord = if (incognitoMode) {
         NoOpHistoryRecord
     } else {
-        defaultHistoryRecord
+        stealthHistoryRecord
     }
 
     @Provides
