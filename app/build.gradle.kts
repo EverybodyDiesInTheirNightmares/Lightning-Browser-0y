@@ -24,7 +24,15 @@ android {
         vectorDrawables.useSupportLibrary = true
     }
 
-    val isCi = System.getenv("CI") == "true"
+    signingConfigs {
+        create("stable") {
+            storeFile = file("keystore/via.p12")
+            storeType = "PKCS12"
+            storePassword = "viapass123"
+            keyAlias = "via"
+            keyPassword = "viapass123"
+        }
+    }
 
     sourceSets {
         create("lightningPlus").apply {
@@ -51,17 +59,16 @@ android {
         }
 
         named("release") {
-            isMinifyEnabled = !isCi
-            isShrinkResources = !isCi
+            isMinifyEnabled = true
+            isShrinkResources = true
             setProguardFiles(listOf("proguard-project.txt"))
             enableUnitTestCoverage = false
             enableAndroidTestCoverage = false
+            signingConfig = signingConfigs.getByName("stable")
 
             ndk {
                 abiFilters.add("arm64-v8a")
                 abiFilters.add("armeabi-v7a")
-                abiFilters.add("armeabi")
-                abiFilters.add("mips")
             }
         }
     }

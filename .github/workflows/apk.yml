@@ -24,10 +24,10 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      - name: Assemble debug APKs
+      - name: Assemble release APKs
         run: |
           set -o pipefail
-          ./gradlew assembleLightningPlusDebug assembleLightningLiteDebug --console=plain 2>&1 | tee build.log
+          ./gradlew assembleLightningPlusRelease assembleLightningLiteRelease --console=plain 2>&1 | tee build.log
 
       - name: Report failure
         if: failure()
@@ -53,14 +53,14 @@ jobs:
       - name: Collect APKs
         run: |
           mkdir -p out
-          cp app/build/outputs/apk/lightningPlus/debug/*.apk out/Lightning-Plus-debug.apk
-          cp app/build/outputs/apk/lightningLite/debug/*.apk out/Lightning-Lite-debug.apk
+          cp app/build/outputs/apk/lightningPlus/release/*.apk out/Via-Plus.apk
+          cp app/build/outputs/apk/lightningLite/release/*.apk out/Via-Lite.apk
           ls -l out
 
       - name: Upload APKs
         uses: actions/upload-artifact@v5
         with:
-          name: lightning-debug-apk
+          name: via-apk
           path: out/*.apk
           if-no-files-found: error
 
