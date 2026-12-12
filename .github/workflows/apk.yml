@@ -1,0 +1,34 @@
+name: Build APK
+
+on:
+  push:
+    branches: ["main", "master"]
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v7
+
+      - name: Setup Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Assemble debug APKs
+        run: ./gradlew assembleLightningPlusDebug assembleLightningLiteDebug
+
+      - name: Upload APKs
+        uses: actions/upload-artifact@v5
+        with:
+          name: lightning-debug-apk
+          path: app/build/outputs/apk/**/*.apk
+          if-no-files-found: error
