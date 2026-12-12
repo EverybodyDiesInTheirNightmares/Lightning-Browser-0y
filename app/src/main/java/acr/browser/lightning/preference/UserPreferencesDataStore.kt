@@ -8,7 +8,7 @@ import acr.browser.lightning.browser.tab.settings.RenderingMode
 import acr.browser.lightning.browser.tab.settings.TextSize
 import acr.browser.lightning.browser.ui.TabConfiguration
 import acr.browser.lightning.constant.DEFAULT_ENCODING
-import acr.browser.lightning.constant.SCHEME_BOOKMARKS
+import acr.browser.lightning.constant.SCHEME_HOMEPAGE
 import acr.browser.lightning.device.BuildInfo
 import acr.browser.lightning.device.ScreenSize
 import acr.browser.lightning.icon.BrowserIcon
@@ -177,7 +177,7 @@ class UserPreferencesDataStore @Inject constructor(
     val homepage: NonNullPreferenceStore<String> = NonNullPreferenceStore(
         key = stringPreferencesKey(HOMEPAGE),
         dataStore = dataStore,
-        defaultValue = SCHEME_BOOKMARKS
+        defaultValue = SCHEME_HOMEPAGE
     )
 
     /**

@@ -29,22 +29,14 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: flex-start;
-            padding: 26vh 24px 0 24px;
+            justify-content: center;
+            height: 100%;
+            padding: 0 24px;
             box-sizing: border-box;
         }
 
         .logo {
             display: none;
-        }
-
-        .brand {
-            font-size: 34px;
-            font-weight: 300;
-            letter-spacing: 6px;
-            margin-bottom: 34px;
-            color: var(--box-txt);
-            opacity: .55;
         }
 
         .search {
@@ -73,68 +65,16 @@
             color: var(--box-txt);
             opacity: .45;
         }
-
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 22px 12px;
-            width: 100%;
-            max-width: 420px;
-            margin-top: 38px;
-        }
-
-        .tile {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-decoration: none;
-            color: var(--box-txt);
-            opacity: .85;
-        }
-
-        .tile .dot {
-            width: 46px;
-            height: 46px;
-            border-radius: 23px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 18px;
-            font-weight: 600;
-            color: #ffffff;
-            margin-bottom: 7px;
-        }
-
-        .tile .name {
-            font-size: 11px;
-            opacity: .8;
-            max-width: 62px;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
     </style>
 </head>
 
 <body>
 <div class="wrap">
     <img id="image_url" class="logo" src=""/>
-    <div class="brand">Via</div>
 
     <form class="search" onsubmit="return go()" autocomplete="off">
         <input id="search_input" type="text" placeholder="搜索或输入网址"/>
     </form>
-
-    <div class="grid">
-        <a class="tile" href="https://www.baidu.com"><span class="dot" style="background:#2932e1">百</span><span class="name">百度</span></a>
-        <a class="tile" href="https://weibo.com"><span class="dot" style="background:#e6162d">微</span><span class="name">微博</span></a>
-        <a class="tile" href="https://www.zhihu.com"><span class="dot" style="background:#1772f6">知</span><span class="name">知乎</span></a>
-        <a class="tile" href="https://www.bilibili.com"><span class="dot" style="background:#fb7299">B</span><span class="name">哔哩哔哩</span></a>
-        <a class="tile" href="https://www.taobao.com"><span class="dot" style="background:#ff5000">淘</span><span class="name">淘宝</span></a>
-        <a class="tile" href="https://www.douban.com"><span class="dot" style="background:#00b51d">豆</span><span class="name">豆瓣</span></a>
-        <a class="tile" href="https://github.com"><span class="dot" style="background:#24292f">G</span><span class="name">GitHub</span></a>
-        <a class="tile" href="https://www.zhihu.com/topic/19551556/hot"><span class="dot" style="background:#1260a8">热</span><span class="name">热榜</span></a>
-    </div>
 </div>
 
 <script type="text/javascript">
