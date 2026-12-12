@@ -10,6 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      issues: write
     steps:
       - name: Checkout sources
         uses: actions/checkout@v7
@@ -24,7 +25,26 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
 
       - name: Assemble debug APKs
-        run: ./gradlew assembleLightningPlusDebug assembleLightningLiteDebug
+        run: |
+          set -o pipefail
+          ./gradlew assembleLightningPlusDebug assembleLightningLiteDebug --console=plain 2>&1 | tee build.log
+
+      - name: Report failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          {
+            echo "Build failed for commit ${GITHUB_SHA:0:7} (run ${GITHUB_RUN_NUMBER})."
+            echo ""
+            echo '```'
+            grep -nE "^e: |^w: .*error|Android resource compilation|FAILURE: Build failed|What went wrong|Caused by:|> Task .* FAILED" build.log | head -n 60 || true
+            echo ""
+            echo "---- last 80 lines ----"
+            tail -n 80 build.log
+            echo '```'
+          } > /tmp/body.md
+          gh issue create --title "Build failure #${GITHUB_RUN_NUMBER}" --body-file /tmp/body.md
 
       - name: Collect APKs
         run: |
