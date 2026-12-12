@@ -13,6 +13,7 @@ import android.widget.FrameLayout
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -81,11 +82,12 @@ fun BottomTabs(
                 .padding(innerPadding)
         ) {
             BookmarksBottomSheet(browserViewState, presenter)
+            BrowserTopBar(browserViewState, presenter, suggestionsModel)
             AndroidView(
                 factory = { frameLayout },
                 modifier = Modifier
                     .imeInsetsPadding(
-                        extraOffset = (-52).dp,
+                        extraOffset = (-48).dp,
                         innerPadding = innerPadding,
                     )
                     .fillMaxSize()
@@ -93,7 +95,7 @@ fun BottomTabs(
                     .weight(1f, false),
             )
             BrowserFindInPage(browserViewState, presenter)
-            BottomTabNavigationBar(browserViewState, presenter, suggestionsModel)
+            BrowserBottomBar(browserViewState, presenter)
             TabsBottomSheet(browserViewState, lazyListState, presenter)
             BrowserDialogs(browserViewState, presenter)
         }
@@ -101,35 +103,50 @@ fun BottomTabs(
 }
 
 @Composable
-fun BottomTabNavigationBar(
+fun BrowserTopBar(
     browserViewState: BrowserComposeState,
     presenter: BrowserPresenter,
     suggestionsModel: SuggestionsModel,
 ) {
-    Column(
-        modifier = Modifier.height(52.dp)
-    ) {
-        Box(
-            contentAlignment = Alignment.TopCenter
-        ) {
-            BrowserProgressIndicator(browserViewState)
-        }
+    Column(modifier = Modifier.fillMaxWidth()) {
+        BrowserProgressIndicator(browserViewState)
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(44.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             BrowserSearchBar(browserViewState, presenter, suggestionsModel)
-            TabCountButton(browserViewState) {
-                presenter.onEvent(BrowserUiEvent.TabCountClick)
-            }
-            IconButton(onClick = { presenter.onEvent(BrowserUiEvent.QuickExit) }) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_action_exit),
-                    contentDescription = stringResource(R.string.action_exit)
-                )
-            }
-            BrowserOverflowMenu(presenter, browserViewState)
         }
+    }
+}
+
+@Composable
+fun BrowserBottomBar(
+    browserViewState: BrowserComposeState,
+    presenter: BrowserPresenter,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(48.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.End
+    ) {
+        TabCountButton(browserViewState) {
+            presenter.onEvent(BrowserUiEvent.TabCountClick)
+        }
+        IconButton(
+            modifier = Modifier.size(56.dp),
+            onClick = { presenter.onEvent(BrowserUiEvent.QuickExit) }
+        ) {
+            Icon(
+                modifier = Modifier.size(28.dp),
+                painter = painterResource(R.drawable.ic_action_exit),
+                contentDescription = stringResource(R.string.action_exit)
+            )
+        }
+        BrowserOverflowMenu(presenter, browserViewState)
     }
 }
 

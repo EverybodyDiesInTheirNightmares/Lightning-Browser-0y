@@ -13,7 +13,6 @@ import acr.browser.lightning.utils.FileUtils
 import acr.browser.lightning.utils.LeakCanaryUtils
 import android.app.Application
 import android.os.Build
-import android.os.StrictMode
 import android.webkit.WebView
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
@@ -48,21 +47,6 @@ class BrowserApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        if (BuildConfig.DEBUG) {
-            StrictMode.setThreadPolicy(
-                StrictMode.ThreadPolicy.Builder()
-                    .detectAll()
-                    .penaltyLog()
-                    .build()
-            )
-            StrictMode.setVmPolicy(
-                StrictMode.VmPolicy.Builder()
-                    .detectAll()
-                    .penaltyLog()
-                    .build()
-            )
-        }
-
         val isIncognito = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             getProcessName() == "$packageName:incognito"
         } else {
