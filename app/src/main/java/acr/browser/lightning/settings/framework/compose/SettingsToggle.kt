@@ -37,14 +37,14 @@ fun SettingsToggle(
     ) {
         Column(
             modifier = Modifier
-                .padding(16.dp)
+                .padding(start = 16.dp, top = 14.dp, bottom = 14.dp)
                 .fillMaxWidth()
                 .weight(1f, false),
             horizontalAlignment = Alignment.Start
         ) {
             Text(
                 state.title,
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.bodyLarge,
                 color = if (state.enabled) {
                     Color.Unspecified
                 } else {
@@ -54,9 +54,9 @@ fun SettingsToggle(
             state.summary?.let {
                 Text(
                     it,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodySmall,
                     color = if (state.enabled) {
-                        Color.Unspecified
+                        MaterialTheme.colorScheme.onSurfaceVariant
                     } else {
                         ListItemDefaults.colors().disabledHeadlineColor
                     }
@@ -64,8 +64,7 @@ fun SettingsToggle(
             }
         }
         Column(
-            modifier = Modifier
-                .padding(16.dp),
+            modifier = Modifier.padding(end = 16.dp),
             horizontalAlignment = Alignment.End
         ) {
             Switch(

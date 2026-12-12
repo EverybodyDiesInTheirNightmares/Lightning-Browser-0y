@@ -1,5 +1,6 @@
 package acr.browser.lightning.settings.framework
 
+import acr.browser.lightning.R
 import acr.browser.lightning.compose.StatusBar
 import acr.browser.lightning.settings.framework.compose.SettingsBottomSheetChooser
 import acr.browser.lightning.settings.framework.compose.SettingsBottomSheetInput
@@ -26,6 +27,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -35,6 +39,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -43,6 +48,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
@@ -100,11 +106,28 @@ fun SettingsFrameworkScreen(
                 paintSurfaceColor = false,
                 useBlackStatusBarStateFlow = useBlackStatusBarStateFlow,
             )
-            TopAppBar(
-                title = {
-                    Text(state.title)
-                }
-            )
+            Column {
+                TopAppBar(
+                    title = {
+                        Text(state.title)
+                    },
+                    navigationIcon = {
+                        IconButton(onClick = onUp) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_action_back),
+                                contentDescription = null
+                            )
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.surface
+                    )
+                )
+                HorizontalDivider(
+                    thickness = 0.5.dp,
+                    color = MaterialTheme.colorScheme.outlineVariant
+                )
+            }
         }
     ) { innerPadding ->
         when (val content = state.content) {
@@ -229,6 +252,12 @@ fun SettingsFrameworkScreen(
                             is SettingsToggleState -> SettingsToggle(option) {
                                 presenter.onEvent(SettingsFrameworkUiEvent.Toggle(it, index))
                             }
+                        }
+                        if (index != content.entries.lastIndex) {
+                            HorizontalDivider(
+                                thickness = 0.5.dp,
+                                color = MaterialTheme.colorScheme.outlineVariant
+                            )
                         }
                     }
                 }

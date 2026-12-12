@@ -7,6 +7,7 @@ import acr.browser.lightning.browser.BrowserPresenter
 import acr.browser.lightning.browser.menu.MenuSelection
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -20,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -34,115 +36,90 @@ fun BrowserOverflowMenu(presenter: BrowserPresenter, browserViewState: BrowserCo
         }) {
             Icon(
                 painter = painterResource(R.drawable.more),
-                contentDescription = "more"
+                contentDescription = null
             )
         }
         DropdownMenu(
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                .defaultMinSize(minWidth = 175.dp),
-            shape = MaterialTheme.shapes.small,
+                .defaultMinSize(minWidth = 168.dp),
+            shape = RectangleShape,
             properties = PopupProperties(focusable = true, clippingEnabled = false),
             expanded = dropDownExpanded,
             onDismissRequest = { dropDownExpanded = false }
         ) {
-            DropdownMenuItem(
-                text = { DropdownText(stringResource(R.string.action_new_tab)) },
-                onClick = {
-                    presenter.onEvent(BrowserUiEvent.MenuClick(MenuSelection.NEW_TAB))
-                    dropDownExpanded = false
-                }
-            )
-            if (!browserViewState.isIncognito) {
-                DropdownMenuItem(
-                    text = { DropdownText(stringResource(R.string.action_incognito)) },
-                    onClick = {
-                        presenter.onEvent(BrowserUiEvent.MenuClick(MenuSelection.NEW_INCOGNITO_TAB))
-                        dropDownExpanded = false
-                    }
-                )
-            }
-            if (browserViewState.enableFullMenu) {
-                DropdownMenuItem(
-                    text = { DropdownText(stringResource(R.string.action_share)) },
-                    onClick = {
-                        presenter.onEvent(BrowserUiEvent.MenuClick(MenuSelection.SHARE))
-                        dropDownExpanded = false
-                    }
-                )
+            MenuEntry(R.string.action_new_tab) {
+                presenter.onEvent(BrowserUiEvent.MenuClick(MenuSelection.NEW_TAB))
+                dropDownExpanded = false
             }
             if (!browserViewState.isIncognito) {
-                DropdownMenuItem(
-                    text = { DropdownText(stringResource(R.string.action_history)) },
-                    onClick = {
-                        presenter.onEvent(BrowserUiEvent.MenuClick(MenuSelection.HISTORY))
-                        dropDownExpanded = false
-                    }
-                )
-                DropdownMenuItem(
-                    text = { DropdownText(stringResource(R.string.action_downloads)) },
-                    onClick = {
-                        presenter.onEvent(BrowserUiEvent.MenuClick(MenuSelection.DOWNLOADS))
-                        dropDownExpanded = false
-                    }
-                )
-            }
-            DropdownMenuItem(
-                text = { DropdownText(stringResource(R.string.action_find)) },
-                onClick = {
-                    presenter.onEvent(BrowserUiEvent.MenuClick(MenuSelection.FIND))
+                MenuEntry(R.string.action_incognito) {
+                    presenter.onEvent(BrowserUiEvent.MenuClick(MenuSelection.NEW_INCOGNITO_TAB))
                     dropDownExpanded = false
                 }
-            )
+            }
             if (browserViewState.enableFullMenu) {
-                DropdownMenuItem(
-                    text = { DropdownText(stringResource(R.string.action_copy)) },
-                    onClick = {
-                        presenter.onEvent(BrowserUiEvent.MenuClick(MenuSelection.COPY_LINK))
-                        dropDownExpanded = false
-                    }
-                )
+                MenuEntry(R.string.action_share) {
+                    presenter.onEvent(BrowserUiEvent.MenuClick(MenuSelection.SHARE))
+                    dropDownExpanded = false
+                }
+            }
+            if (!browserViewState.isIncognito) {
+                MenuEntry(R.string.action_history) {
+                    presenter.onEvent(BrowserUiEvent.MenuClick(MenuSelection.HISTORY))
+                    dropDownExpanded = false
+                }
+                MenuEntry(R.string.action_downloads) {
+                    presenter.onEvent(BrowserUiEvent.MenuClick(MenuSelection.DOWNLOADS))
+                    dropDownExpanded = false
+                }
+            }
+            MenuEntry(R.string.action_find) {
+                presenter.onEvent(BrowserUiEvent.MenuClick(MenuSelection.FIND))
+                dropDownExpanded = false
+            }
+            if (browserViewState.enableFullMenu) {
+                MenuEntry(R.string.action_copy) {
+                    presenter.onEvent(BrowserUiEvent.MenuClick(MenuSelection.COPY_LINK))
+                    dropDownExpanded = false
+                }
                 if (!browserViewState.isIncognito) {
-                    DropdownMenuItem(
-                        text = { DropdownText(stringResource(R.string.action_add_to_homescreen)) },
-                        onClick = {
-                            presenter.onEvent(BrowserUiEvent.MenuClick(MenuSelection.ADD_TO_HOME))
-                            dropDownExpanded = false
-                        }
-                    )
+                    MenuEntry(R.string.action_add_to_homescreen) {
+                        presenter.onEvent(BrowserUiEvent.MenuClick(MenuSelection.ADD_TO_HOME))
+                        dropDownExpanded = false
+                    }
                 }
             }
-            DropdownMenuItem(
-                text = { DropdownText(stringResource(R.string.action_bookmarks)) },
-                onClick = {
-                    presenter.onEvent(BrowserUiEvent.MenuClick(MenuSelection.BOOKMARKS))
+            MenuEntry(R.string.action_bookmarks) {
+                presenter.onEvent(BrowserUiEvent.MenuClick(MenuSelection.BOOKMARKS))
+                dropDownExpanded = false
+            }
+            if (browserViewState.enableFullMenu && !browserViewState.isIncognito) {
+                MenuEntry(R.string.action_add_bookmark) {
+                    presenter.onEvent(BrowserUiEvent.MenuClick(MenuSelection.ADD_BOOKMARK))
                     dropDownExpanded = false
                 }
-            )
-            if (browserViewState.enableFullMenu && !browserViewState.isIncognito) {
-                DropdownMenuItem(
-                    text = { DropdownText(stringResource(R.string.action_add_bookmark)) },
-                    onClick = {
-                        presenter.onEvent(BrowserUiEvent.MenuClick(MenuSelection.ADD_BOOKMARK))
-                        dropDownExpanded = false
-                    }
-                )
             }
             if (!browserViewState.isIncognito) {
-                DropdownMenuItem(
-                    text = { DropdownText(stringResource(R.string.settings)) },
-                    onClick = {
-                        presenter.onEvent(BrowserUiEvent.MenuClick(MenuSelection.SETTINGS))
-                        dropDownExpanded = false
-                    }
-                )
+                MenuEntry(R.string.settings) {
+                    presenter.onEvent(BrowserUiEvent.MenuClick(MenuSelection.SETTINGS))
+                    dropDownExpanded = false
+                }
             }
         }
     }
 }
 
 @Composable
-private fun DropdownText(text: String) = Text(
-    text = text,
-    style = MaterialTheme.typography.bodyMedium
-)
+private fun MenuEntry(label: Int, onClick: () -> Unit) {
+    DropdownMenuItem(
+        modifier = Modifier.height(42.dp),
+        text = {
+            Text(
+                text = stringResource(label),
+                style = MaterialTheme.typography.bodyMedium
+            )
+        },
+        onClick = onClick
+    )
+}

@@ -27,8 +27,8 @@ fun TabCountButton(browserViewState: BrowserComposeState, onClick: () -> Unit) {
         Canvas(Modifier.size(24.dp)) {
             drawRoundRect(
                 color = color,
-                cornerRadius = CornerRadius(6.dp.toPx()),
-                style = Stroke(width = 2.dp.toPx()),
+                cornerRadius = CornerRadius(3.dp.toPx()),
+                style = Stroke(width = 1.5.dp.toPx()),
             )
             val textLayout = textMeasurer.measure(
                 style = textStyle,

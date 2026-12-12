@@ -27,12 +27,12 @@ fun SettingsClickable(
         verticalArrangement = Arrangement.Center
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
             horizontalAlignment = Alignment.Start
         ) {
             Text(
                 state.title,
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.bodyLarge,
                 color = if (state.enabled) {
                     Color.Unspecified
                 } else {
@@ -42,9 +42,9 @@ fun SettingsClickable(
             state.summary?.let {
                 Text(
                     it,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodySmall,
                     color = if (state.enabled) {
-                        Color.Unspecified
+                        MaterialTheme.colorScheme.onSurfaceVariant
                     } else {
                         ListItemDefaults.colors().disabledHeadlineColor
                     }

@@ -268,7 +268,6 @@ fun TopTabDesktopNavigationBar(
             contentAlignment = Alignment.BottomCenter
         ) {
             BrowserProgressIndicator(browserViewState)
-            HorizontalDivider()
         }
     }
 }

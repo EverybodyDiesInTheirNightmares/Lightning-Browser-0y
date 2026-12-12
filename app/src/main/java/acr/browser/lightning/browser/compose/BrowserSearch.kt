@@ -43,6 +43,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -217,11 +218,11 @@ fun RowScope.BrowserSearchBar(
 ) {
     val searchBarState = rememberSearchBarState()
     SearchBar(
-        shape = MaterialTheme.shapes.small,
+        shape = RectangleShape,
         state = searchBarState,
         modifier = Modifier
-            .padding(horizontal = 8.dp, vertical = 6.dp)
-            .height(40.dp)
+            .padding(horizontal = 0.dp, vertical = 4.dp)
+            .height(36.dp)
             .weight(1f, false),
         inputField = {
             BrowserSearchBarInputField(browserViewState, presenter, searchBarState)

@@ -4,10 +4,12 @@ import acr.browser.lightning.AppTheme
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.graphics.RectangleShape
 import kotlinx.coroutines.flow.StateFlow
 
 private val lightScheme = lightColorScheme(
@@ -142,6 +144,18 @@ fun AppTheme.isDark(systemDarkTheme: Boolean): Boolean = when (this) {
     AppTheme.SYSTEM -> systemDarkTheme
 }
 
+/**
+ * Every corner is squared off. Via has no rounded cards, pills or sheets, so flattening the
+ * Material shapes removes most of the visual language automatically.
+ */
+private val flatShapes = Shapes(
+    extraSmall = RectangleShape,
+    small = RectangleShape,
+    medium = RectangleShape,
+    large = RectangleShape,
+    extraLarge = RectangleShape,
+)
+
 @Composable
 fun BrowserTheme(
     appThemeStateFlow: StateFlow<AppTheme?>,
@@ -163,6 +177,7 @@ fun BrowserTheme(
 
     MaterialTheme(
         colorScheme = colorScheme,
+        shapes = flatShapes,
         content = content
     )
 }
