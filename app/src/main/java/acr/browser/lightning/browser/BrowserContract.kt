@@ -151,7 +151,7 @@ interface BrowserContract {
         /**
          * Leave the browser immediately and clean up afterwards without waiting for it.
          */
-        fun exitImmediately()
+        suspend fun exitImmediately()
     }
 
     /**

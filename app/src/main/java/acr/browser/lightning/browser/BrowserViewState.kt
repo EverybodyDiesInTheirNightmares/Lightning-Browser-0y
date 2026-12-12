@@ -174,7 +174,10 @@ data class BrowserViewState(
          *
          * @param entries The hidden entries that can be opened from the panel.
          */
-        data class HiddenEntries(val entries: List<HiddenEntry>) : Dialogs
+        data class HiddenEntries(
+            val entries: List<HiddenEntry>,
+            val exitTargetEnabled: Boolean,
+        ) : Dialogs
     }
 
     data class BookmarkListItem(

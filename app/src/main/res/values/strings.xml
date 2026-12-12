@@ -207,6 +207,7 @@
     <string name="stealth_hidden_entry_hint">Address</string>
     <string name="stealth_action_edit">Edit</string>
     <string name="stealth_action_save">Save</string>
+    <string name="stealth_exit_target">Open Taobao when leaving</string>
     <string name="action_exit">Exit</string>
     <string name="target_app_missing">Target app not found</string>
     <string name="mpl_license">Mozilla Public License v. 2.0</string>

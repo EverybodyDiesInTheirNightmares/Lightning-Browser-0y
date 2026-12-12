@@ -12,9 +12,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -41,6 +43,8 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun HiddenEntriesSheet(
     entries: List<HiddenEntry>,
+    exitTargetEnabled: Boolean,
+    onExitTargetToggled: (Boolean) -> Unit,
     onEntryClick: (String) -> Unit,
     onEntryUpdated: (String, String) -> Unit,
     onDismiss: () -> Unit,
@@ -89,6 +93,27 @@ fun HiddenEntriesSheet(
                         Text(stringResource(R.string.stealth_action_edit))
                     }
                 }
+            }
+            HorizontalDivider(
+                thickness = 0.5.dp,
+                color = MaterialTheme.colorScheme.outlineVariant
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onExitTargetToggled(!exitTargetEnabled) }
+                    .padding(vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    modifier = Modifier.weight(1f),
+                    text = stringResource(R.string.stealth_exit_target),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+                Switch(
+                    checked = exitTargetEnabled,
+                    onCheckedChange = { onExitTargetToggled(it) },
+                )
             }
         }
     }

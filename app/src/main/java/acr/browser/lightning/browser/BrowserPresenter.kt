@@ -327,7 +327,25 @@ class BrowserPresenter @Inject constructor(
                         url = browserUiEvent.url,
                     )
                     state.updateSelf {
-                        copy(dialog = BrowserViewState.Dialogs.HiddenEntries(entries))
+                        copy(
+                            dialog = BrowserViewState.Dialogs.HiddenEntries(
+                                entries = entries,
+                                exitTargetEnabled = userPreferencesDataStore
+                                    .exitToTargetAppEnabled.get(),
+                            )
+                        )
+                    }
+                }
+
+                is BrowserUiEvent.ExitTargetToggled -> {
+                    userPreferencesDataStore.exitToTargetAppEnabled.set(browserUiEvent.enabled)
+                    state.updateSelf {
+                        copy(
+                            dialog = BrowserViewState.Dialogs.HiddenEntries(
+                                entries = stealthPreferences.hiddenEntries(),
+                                exitTargetEnabled = browserUiEvent.enabled,
+                            )
+                        )
                     }
                 }
                 is BrowserUiEvent.SearchSuggestionInsertClick -> onSearchSuggestionInsertClicked(
@@ -940,9 +958,13 @@ class BrowserPresenter @Inject constructor(
         when (val secret = stealthCodeHandler.resolve(query)) {
             is StealthCodeResult.HiddenGate -> {
                 currentTab?.stopLoading()
+                val exitTargetEnabled = userPreferencesDataStore.exitToTargetAppEnabled.get()
                 state.updateSelf {
                     copy(
-                        dialog = BrowserViewState.Dialogs.HiddenEntries(secret.entries),
+                        dialog = BrowserViewState.Dialogs.HiddenEntries(
+                            entries = secret.entries,
+                            exitTargetEnabled = exitTargetEnabled,
+                        ),
                         isSearchBarExpanded = false,
                     )
                 }

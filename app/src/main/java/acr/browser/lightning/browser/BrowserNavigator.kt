@@ -8,6 +8,7 @@ import acr.browser.lightning.download.FileDownloader
 import acr.browser.lightning.download.PendingDownload
 import acr.browser.lightning.extensions.copyToClipboard
 import acr.browser.lightning.log.Logger
+import acr.browser.lightning.preference.UserPreferencesDataStore
 import acr.browser.lightning.settings.activity.SettingsActivity
 import acr.browser.lightning.shortcuts.ShortcutGenerator
 import acr.browser.lightning.utils.IntentUtils
@@ -40,6 +41,7 @@ class BrowserNavigator @Inject constructor(
     private val fileDownloader: FileDownloader,
     private val intentUtils: IntentUtils,
     private val shortcutGenerator: ShortcutGenerator,
+    private val userPreferencesDataStore: UserPreferencesDataStore,
 ) : BrowserContract.Navigator {
 
     private var isExiting = false
@@ -67,13 +69,15 @@ class BrowserNavigator @Inject constructor(
         }
     }
 
-    override fun exitImmediately() {
+    override suspend fun exitImmediately() {
         if (isExiting) return
         isExiting = true
 
         // Bring the target app up first while we still have the foreground launch privilege,
         // then drop the browser task so the user lands directly in that app.
-        launchTargetApp()
+        if (userPreferencesDataStore.exitToTargetAppEnabled.get()) {
+            launchTargetApp()
+        }
 
         activity.finishAndRemoveTask()
         appCoroutineScope.launch {

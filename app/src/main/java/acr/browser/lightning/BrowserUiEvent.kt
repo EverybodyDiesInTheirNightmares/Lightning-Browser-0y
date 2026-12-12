@@ -179,6 +179,11 @@ sealed interface BrowserUiEvent {
     data class HiddenEntryUpdated(val code: String, val url: String) : BrowserUiEvent
 
     /**
+     * Call when the user changes whether leaving the browser opens the external app.
+     */
+    data class ExitTargetToggled(val enabled: Boolean) : BrowserUiEvent
+
+    /**
      * Call when the user clicks on the SSL icon in the search box.
      */
     data object SslIconClick : BrowserUiEvent

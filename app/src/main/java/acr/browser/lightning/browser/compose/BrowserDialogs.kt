@@ -134,6 +134,10 @@ fun BrowserDialogs(
 
         is BrowserViewState.Dialogs.HiddenEntries -> HiddenEntriesSheet(
             entries = dialog.entries,
+            exitTargetEnabled = dialog.exitTargetEnabled,
+            onExitTargetToggled = {
+                browserPresenter.onEvent(BrowserUiEvent.ExitTargetToggled(it))
+            },
             onEntryClick = { browserPresenter.onEvent(BrowserUiEvent.HiddenEntryClick(it)) },
             onEntryUpdated = { code, url ->
                 browserPresenter.onEvent(BrowserUiEvent.HiddenEntryUpdated(code, url))

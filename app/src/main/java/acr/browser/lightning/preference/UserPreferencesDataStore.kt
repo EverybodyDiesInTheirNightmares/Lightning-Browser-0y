@@ -355,6 +355,16 @@ class UserPreferencesDataStore @Inject constructor(
     )
 
     /**
+     * True if leaving the browser should also bring the external app to the front, false to fall
+     * back to the previously used task.
+     */
+    val exitToTargetAppEnabled: NonNullPreferenceStore<Boolean> = NonNullPreferenceStore(
+        key = booleanPreferencesKey(EXIT_TO_TARGET_APP),
+        dataStore = dataStore,
+        defaultValue = false
+    )
+
+    /**
      * The index of the rendering mode that should be used by the browser.
      */
     val renderingMode: EnumPreferenceStore<RenderingMode> = EnumPreferenceStore(
@@ -560,6 +570,7 @@ private const val CLEAR_HISTORY_EXIT = "clearHistoryExit"
 private const val CLEAR_COOKIES_EXIT = "clearCookiesExit"
 private const val STEALTH_MODE = "stealthMode"
 private const val HIDDEN_ENTRIES = "hiddenEntries"
+private const val EXIT_TO_TARGET_APP = "exitToTargetApp"
 private const val RENDERING_MODE = "renderMode"
 private const val BLOCK_THIRD_PARTY = "thirdParty"
 private const val ENABLE_COLOR_MODE = "colorMode"
