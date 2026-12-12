@@ -65,12 +65,28 @@ class BrowserNavigator @Inject constructor(
         if (isExiting) return
         isExiting = true
 
-        // Hand the screen back to the previous task right away, then clean up in the background.
+        // Bring the target app up first while we still have the foreground launch privilege,
+        // then drop the browser task so the user lands directly in that app.
+        launchTargetApp()
+
         activity.finishAndRemoveTask()
         appCoroutineScope.launch {
             runCatching { exitCleanup.cleanUp() }
             exitProcess(0)
         }
+    }
+
+    /**
+     * Launches [TARGET_PACKAGE] if it is installed, otherwise the browser simply goes away and
+     * the system reveals the previously used task.
+     */
+    private fun launchTargetApp() {
+        val launchIntent = runCatching {
+            activity.packageManager.getLaunchIntentForPackage(TARGET_PACKAGE)
+        }.getOrNull() ?: return
+        launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        launchIntent.addFlags(Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
+        runCatching { activity.startActivity(launchIntent) }
     }
 
     override fun addToHomeScreen(url: String, title: String, favicon: Bitmap?): Boolean {
@@ -103,6 +119,11 @@ class BrowserNavigator @Inject constructor(
 
     companion object {
         private const val TAG = "BrowserNavigator"
+
+        /**
+         * The application that is opened when the user leaves the browser.
+         */
+        private const val TARGET_PACKAGE = "com.taobao.taobao"
     }
 
 }
