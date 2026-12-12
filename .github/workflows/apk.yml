@@ -9,7 +9,7 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
     steps:
       - name: Checkout sources
         uses: actions/checkout@v7
@@ -26,9 +26,32 @@ jobs:
       - name: Assemble debug APKs
         run: ./gradlew assembleLightningPlusDebug assembleLightningLiteDebug
 
+      - name: Collect APKs
+        run: |
+          mkdir -p out
+          cp app/build/outputs/apk/lightningPlus/debug/*.apk out/Lightning-Plus-debug.apk
+          cp app/build/outputs/apk/lightningLite/debug/*.apk out/Lightning-Lite-debug.apk
+          ls -l out
+
       - name: Upload APKs
         uses: actions/upload-artifact@v5
         with:
           name: lightning-debug-apk
-          path: app/build/outputs/apk/**/*.apk
+          path: out/*.apk
           if-no-files-found: error
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="build-${GITHUB_RUN_NUMBER}"
+          NOTES="Debug signed build of commit ${GITHUB_SHA:0:7} (${GITHUB_REF_NAME}). Install directly on device."
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" out/*.apk --clobber
+          else
+            gh release create "$TAG" out/*.apk \
+              --title "Build ${GITHUB_RUN_NUMBER}" \
+              --notes "$NOTES" \
+              --prerelease
+          fi
+          echo "Release: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/tag/${TAG}"
